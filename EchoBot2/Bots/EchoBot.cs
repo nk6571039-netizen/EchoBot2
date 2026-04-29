@@ -11,8 +11,6 @@ namespace EchoBot2.Bots
     {
         // Хранилище постов пользователей
         private static Dictionary<string, List<UserPost>> userPosts = new();
-
-        // Временное хранилище для диалога (FSM)
         private static Dictionary<string, PostCreationState> userStates = new();
 
         protected override async Task OnMessageActivityAsync(ITurnContext<IMessageActivity> turnContext, CancellationToken cancellationToken)
@@ -46,7 +44,6 @@ namespace EchoBot2.Bots
 
                     if (state.Step == PostStep.WaitingForTopic)
                     {
-                        // Сохраняем тему и предлагаем выбрать тональность
                         state.Topic = userMessage;
                         state.Step = PostStep.WaitingForTonality;
 
@@ -55,7 +52,7 @@ namespace EchoBot2.Bots
 🎨 *Выберите тональность поста:*
 
 1️⃣ Экспертная (деловой, авторитетный тон)
-2️⃣ Дружеская (теплый, душевный тон)  
+2️⃣ Дружеская (теплый, душевный тон)
 3️⃣ Дерзкая (провокационный, яркий тон)
 
 Напишите номер 1, 2 или 3";
@@ -64,7 +61,6 @@ namespace EchoBot2.Bots
                     }
                     else if (state.Step == PostStep.WaitingForTonality)
                     {
-                        // Генерируем пост на основе выбранной тональности
                         string tonalityName;
                         string postContent;
 
@@ -87,7 +83,6 @@ namespace EchoBot2.Bots
                                 return;
                         }
 
-                        // Сохраняем пост
                         if (!userPosts.ContainsKey(userId))
                         {
                             userPosts[userId] = new List<UserPost>();
@@ -102,11 +97,8 @@ namespace EchoBot2.Bots
                             CreatedAt = DateTime.Now
                         };
                         userPosts[userId].Add(newPost);
-
-                        // Очищаем состояние диалога
                         userStates.Remove(userId);
 
-                        // Отправляем готовый пост
                         var result = $@"✅ *Ваш пост готов!*
 
 📌 Тема: {state.Topic}
@@ -141,7 +133,7 @@ namespace EchoBot2.Bots
 
 *🔗 Полезные ресурсы:*
 • LiveDune - аналитика Instagram: https://livedune.ru
-• Popsters - анализ вовлеченности: https://popsters.ru  
+• Popsters - анализ вовлеченности: https://popsters.ru
 • Canva - дизайн для соцсетей: https://canva.com
 
 Начните с команды /create!";
@@ -154,17 +146,15 @@ namespace EchoBot2.Bots
             var helpText = @"📚 *Справка по использованию*
 
 */create* - начать создание нового поста
-  ˪ Введите тему
-  ˪ Выберите тональность (1-3)
-  ˪ Получите готовый пост
+  - Введите тему
+  - Выберите тональность (1-3)
+  - Получите готовый пост
 
 */myposts* - показать все сохраненные посты
 
 */help* - показать эту справку
 
-*/start* - начать заново
-
-💡 *Совет:* Посты автоматически сохраняются в истории!";
+*/start* - начать заново";
 
             await turnContext.SendActivityAsync(MessageFactory.Text(helpText, helpText), cancellationToken);
         }
@@ -203,7 +193,6 @@ namespace EchoBot2.Bots
             await turnContext.SendActivityAsync(MessageFactory.Text(postsList, postsList), cancellationToken);
         }
 
-        // Функции генерации постов
         private string GenerateExpertPost(string topic)
         {
             return $@"📊 *ЭКСПЕРТНЫЙ ПОСТ*
@@ -211,7 +200,7 @@ namespace EchoBot2.Bots
 *Заголовок:* Анализ эффективности: {topic}
 
 *Основной текст:*
-Согласно последним исследованиям, правильный подход к {topic} позволяет увеличить вовлеченность аудитории на 40-60%. 
+Согласно последним исследованиям, правильный подход к {topic} позволяет увеличить вовлеченность аудитории на 40-60%.
 
 Ключевые факторы успеха:
 • Системный анализ целевой аудитории
@@ -254,8 +243,8 @@ namespace EchoBot2.Bots
 Ты боишься. Да-да, именно страх мешает тебе сделать первый шаг.
 
 ➡️ Хватит ждать идеального момента
-➡️ Хватит сравнивать себя с "гуру" 
-➡️ Хватит оправдываться "нет времени"
+➡️ Хватит сравнивать себя с ""гуру""
+➡️ Хватит оправдываться ""нет времени""
 
 Начни ДЕЛАТЬ прямо сейчас. Или так и останешься в наблюдателях.
 
@@ -280,7 +269,6 @@ namespace EchoBot2.Bots
         }
     }
 
-    // Вспомогательные классы
     public class UserPost
     {
         public int Id { get; set; }
